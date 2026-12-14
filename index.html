@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>Green Screen Cutter – Free Batch Chroma Key Background Remover (Offline, in Browser)</title>
+<meta name="description" content="Remove pure green (#00FF00) backgrounds from up to 100 images at once, right in your browser. Soft edges, green spill removal, transparent PNG and ZIP export. Free, offline, no upload." />
+<link rel="canonical" href="https://andif1208.github.io/green-screen-cutter/" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Green Screen Cutter – batch chroma key in your browser" />
+<meta property="og:description" content="Cut #00FF00 green screen backgrounds from up to 100 images at once. Transparent PNG + ZIP export. Free, offline, nothing is uploaded." />
+<meta property="og:url" content="https://andif1208.github.io/green-screen-cutter/" />
+<meta name="twitter:card" content="summary" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Green Screen Cutter","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","url":"https://andif1208.github.io/green-screen-cutter/","description":"Free single-file web app that removes pure green (#00FF00) backgrounds from up to 100 images in the browser and exports transparent PNGs or a ZIP. Runs offline; images never leave the device.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+  :root{
+    --bg:#0d0f0d; --panel:#141813; --panel2:#1a1f19; --line:#272d26;
+    --ink:#e9ede8; --muted:#8a938a; --muted2:#5f665e;
+    --key:#00ff00; --key-dim:rgba(0,255,0,.12); --key-line:rgba(0,255,0,.35);
+    --warn:#ffb454; --bad:#ff5f56;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(1200px 500px at 80% -10%, rgba(0,255,0,.05), transparent 60%);
+  }
+  .wrap{max-width:1100px; margin:0 auto; padding:24px 18px 64px}
+
+  header{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:6px}
+  .crosshair{
+    width:22px; height:22px; position:relative; flex:none; align-self:center;
+    border:1.5px solid var(--key-line); border-radius:50%;
+  }
+  .crosshair::before,.crosshair::after{content:"";position:absolute;background:var(--key)}
+  .crosshair::before{left:50%;top:2px;bottom:2px;width:1.5px;transform:translateX(-50%)}
+  .crosshair::after{top:50%;left:2px;right:2px;height:1.5px;transform:translateY(-50%)}
+  h1{font-family:var(--mono); font-size:19px; font-weight:600; letter-spacing:-.01em; margin:0}
+  h1 b{color:var(--key); font-weight:600}
+  .sub{font-family:var(--mono); font-size:12px; color:var(--muted); margin:2px 0 22px}
+
+  .grid{display:grid; grid-template-columns:290px 1fr; gap:18px; align-items:start}
+  @media (max-width:760px){ .grid{grid-template-columns:1fr} }
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px}
+  .card + .card{margin-top:14px}
+  .eyebrow{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted2); margin:0 0 12px}
+
+  .field{margin-bottom:16px}
+  .field:last-child{margin-bottom:0}
+  .flabel{display:flex; justify-content:space-between; align-items:baseline; font-family:var(--mono); font-size:12px; margin-bottom:7px}
+  .flabel .val{color:var(--key)}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:3px; border-radius:3px;
+    background:var(--line); outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
+    background:var(--key); border:2px solid var(--bg); cursor:pointer;
+    box-shadow:0 0 0 1px var(--key-line);
+  }
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--key);border:2px solid var(--bg);cursor:pointer}
+  .hint{font-size:11.5px; color:var(--muted2); margin-top:6px; line-height:1.45}
+
+  .toggle{display:flex; align-items:flex-start; gap:10px; cursor:pointer; user-select:none}
+  .toggle input{position:absolute; opacity:0; pointer-events:none}
+  .box{width:17px;height:17px;flex:none;margin-top:2px;border:1.5px solid var(--muted2);border-radius:5px;position:relative;transition:.12s}
+  .toggle input:checked + .box{background:var(--key);border-color:var(--key)}
+  .toggle input:checked + .box::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .toggle input:focus-visible + .box{box-shadow:0 0 0 2px var(--key-line)}
+  .tg-text .t{font-family:var(--mono);font-size:12.5px}
+  .tg-text .d{font-size:11px;color:var(--muted2);margin-top:2px}
+
+  .txt{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:var(--mono);font-size:12.5px;padding:8px 10px}
+  .txt:focus{outline:none;border-color:var(--key-line)}
+
+  /* Dropzone */
+  .drop{
+    border:1.5px dashed var(--line); border-radius:14px; background:var(--panel);
+    padding:34px 20px; text-align:center; cursor:pointer; transition:.15s;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .drop:hover,.drop.hot{border-color:var(--key-line); background:var(--key-dim)}
+  .drop.hot{transform:scale(.995)}
+  .drop .big{font-family:var(--mono); font-size:14px}
+  .drop .small{font-size:12px; color:var(--muted)}
+  .drop .plus{font-size:26px; color:var(--key); line-height:1}
+
+  .bar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:16px 0 4px}
+  .btn{
+    font-family:var(--mono); font-size:12.5px; border-radius:9px; padding:10px 16px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--ink); cursor:pointer; transition:.12s;
+  }
+  .btn:hover:not(:disabled){border-color:var(--key-line)}
+  .btn:disabled{opacity:.4; cursor:not-allowed}
+  .btn.primary{background:var(--key); border-color:var(--key); color:#062b06; font-weight:600}
+  .btn.primary:hover:not(:disabled){filter:brightness(1.08)}
+  .count{font-family:var(--mono); font-size:12px; color:var(--muted); margin-left:auto}
+
+  .progress{height:3px; background:var(--line); border-radius:3px; overflow:hidden; margin:10px 0 0; display:none}
+  .progress.on{display:block}
+  .progress > i{display:block; height:100%; width:0; background:var(--key); transition:width .1s linear}
+  .status{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:8px; min-height:16px}
+  .status.err{color:var(--bad)}
+
+  /* Preview grid */
+  .tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:18px}
+  .tile{background:var(--panel); border:1px solid var(--line); border-radius:11px; overflow:hidden}
+  .checker{
+    aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; padding:8px;
+    background-color:#1c211c;
+    background-image:
+      linear-gradient(45deg,#2a302a 25%,transparent 25%),
+      linear-gradient(-45deg,#2a302a 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#2a302a 75%),
+      linear-gradient(-45deg,transparent 75%,#2a302a 75%);
+    background-size:14px 14px; background-position:0 0,0 7px,7px -7px,-7px 0;
+  }
+  .checker img{max-width:100%; max-height:100%; image-rendering:auto}
+  .meta{padding:8px 10px; display:flex; align-items:center; gap:8px; border-top:1px solid var(--line)}
+  .meta .nm{font-family:var(--mono); font-size:11px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1}
+  .meta .dim{font-family:var(--mono); font-size:10px; color:var(--muted2)}
+  .dl{font-family:var(--mono); font-size:10px; color:var(--key); text-decoration:none; border:1px solid var(--key-line); border-radius:6px; padding:2px 6px}
+  .dl:hover{background:var(--key-dim)}
+  .tile.fail .checker{background:rgba(255,95,86,.08)}
+  .tile.fail .checker::before{content:"Error"; font-family:var(--mono); font-size:12px; color:var(--bad)}
+
+  .note{font-family:var(--mono); font-size:11px; color:var(--muted2); margin-top:26px; line-height:1.6; border-top:1px solid var(--line); padding-top:16px}
+  .note b{color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="crosshair" aria-hidden="true"></span>
+    <h1><b>Green Screen</b> Cutter</h1>
+  </header>
+  <p class="sub">Up to 100 images · removes #00FF00 · soft edges · batch export as ZIP</p>
+
+  <div class="grid">
+    <!-- CONTROLS -->
+    <div>
+      <div class="card">
+        <p class="eyebrow">Cutout</p>
+
+        <div class="field">
+          <div class="flabel"><span>Tolerance</span><span class="val" id="tolVal">24</span></div>
+          <input type="range" id="tol" min="0" max="160" value="24" />
+          <div class="hint">Cut radius around #00FF00 (0 = exact color only; edge softness can still fade nearby colors). Raise it for soft or anti-aliased green.</div>
+        </div>
+
+        <div class="field">
+          <div class="flabel"><span>Edge softness</span><span class="val" id="featVal">18</span></div>
+          <input type="range" id="feat" min="0" max="80" value="18" />
+          <div class="hint">Smooth alpha transition instead of a hard, jagged edge.</div>
+        </div>
+
+        <div class="field">
+          <label class="toggle"><input type="checkbox" id="spill" checked /><span class="box"></span>
+            <span class="tg-text"><span class="t">Remove green spill</span><span class="d">Reduces green tint on edges — can also affect green-tinted areas of the subject</span></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">Export</p>
+        <div class="field">
+          <label class="toggle"><input type="checkbox" id="ilace" /><span class="box"></span>
+            <span class="tg-text"><span class="t">Interlaced (Adam7)</span><span class="d">Loads progressively, but usually a larger file</span></span></label>
+        </div>
+        <div class="field">
+          <div class="flabel"><span>File name prefix</span></div>
+          <input type="text" class="txt" id="prefix" value="cutout_" />
+        </div>
+      </div>
+    </div>
+
+    <!-- WORK AREA -->
+    <div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose images">
+        <span class="plus" aria-hidden="true">＋</span>
+        <span class="big">Drop images here or click / tap</span>
+        <span class="small">PNG · JPG · WebP — max. 100</span>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple hidden />
+
+      <div class="bar">
+        <button class="btn primary" id="run" disabled>Process</button>
+        <button class="btn" id="zip" disabled>Download all as ZIP</button>
+        <span class="count" id="count">0 images loaded</span>
+      </div>
+      <div class="progress" id="prog"><i></i></div>
+      <div class="status" id="status"></div>
+
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </div>
+
+  <p class="note">
+    <b>Known limits:</b><br>
+    · A color key cannot tell green in the subject from green in the background — pure green <b>inside the subject</b> is cut out as well.<br>
+    · For perfectly flat #00FF00, a tolerance of 0–10 is enough. Anti-aliased sprite edges need more, plus “Remove green spill”.<br>
+    · Runs fully offline in your browser; nothing is uploaded. PNGs use filter type “None”, so files are valid but not minimally compressed.
+  </p>
+</div>
+
+<script>
+"use strict";
+/* ---------------- State ---------------- */
+const state = { files: [], results: [], busy: false };
+const MAX = 100;
+const $ = s => document.querySelector(s);
+const els = {
+  drop:$("#drop"), file:$("#file"), run:$("#run"), zip:$("#zip"),
+  count:$("#count"), prog:$("#prog"), bar:$("#prog > i"), status:$("#status"), tiles:$("#tiles"),
+  tol:$("#tol"), feat:$("#feat"), spill:$("#spill"), ilace:$("#ilace"), prefix:$("#prefix"),
+  tolVal:$("#tolVal"), featVal:$("#featVal"),
+};
+
+/* ---------------- Controls ---------------- */
+els.tol.oninput  = () => els.tolVal.textContent  = els.tol.value;
+els.feat.oninput = () => els.featVal.textContent = els.feat.value;
+
+/* ---------------- File intake ---------------- */
+els.drop.onclick = () => els.file.click();
+els.drop.onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); els.file.click(); } };
+els.file.onchange = e => addFiles(e.target.files);
+["dragenter","dragover"].forEach(t => els.drop.addEventListener(t, e=>{ e.preventDefault(); els.drop.classList.add("hot"); }));
+["dragleave","drop"].forEach(t => els.drop.addEventListener(t, e=>{ e.preventDefault(); els.drop.classList.remove("hot"); }));
+els.drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+
+function addFiles(list){
+  const imgs = [...list].filter(f => !f.type || f.type.startsWith("image/"));
+  let over = false;
+  for(const f of imgs){
+    if(state.files.length >= MAX){ over = true; break; }
+    state.files.push(f);
+  }
+  els.count.textContent = `${state.files.length} image${state.files.length===1?"":"s"} loaded`;
+  els.run.disabled = state.busy || state.files.length === 0;
+  setStatus(over ? `Limit reached — only the first ${MAX} images were added.` : "", over);
+  els.file.value = "";
+}
+
+/* ---------------- Green key-out ---------------- */
+function keyOut(img, tol, feather, spill){
+  const d = img.data;
+  const t2 = tol*tol, band = feather;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i], g=d[i+1], b=d[i+2];
+    const dr=r, dg=g-255, db=b;               // distance² to pure green (0,255,0)
+    const dist2 = dr*dr + dg*dg + db*db;
+    if(dist2 <= t2){
+      d[i+3]=0;                                // full cut
+    } else if(band>0){
+      const dist = Math.sqrt(dist2), edge = dist - tol;
+      if(edge < band){                          // soft edge
+        const k = edge/band;
+        d[i+3] = Math.round(d[i+3]*k);
+        if(spill && g>r && g>b){ const m=Math.max(r,b); d[i+1]=Math.round(g*(1-k)+m*k); }
+        continue;
+      }
+    }
+    if(d[i+3]>0 && spill && g>r && g>b){        // kept pixel: kill green fringe
+      const m=Math.max(r,b); if(g-m>6) d[i+1]=m;
+    }
+  }
+  return img;
+}
+
+/* ---------------- Minimal PNG encoder (RGBA, 8-bit, filter None) ---------------- */
+const ADAM7 = [[0,0,8,8],[4,0,8,8],[0,4,4,8],[2,0,4,4],[0,2,2,4],[1,0,2,2],[0,1,1,2]];
+const CRC = (()=>{ const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); t[n]=c>>>0; } return t; })();
+function crc32(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=CRC[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+
+function filteredSize(w,h,il){
+  if(!il) return h*(1+w*4);
+  let s=0;
+  for(const [xs,ys,xst,yst] of ADAM7){
+    const pw=(w-xs>0)?Math.ceil((w-xs)/xst):0, ph=(h-ys>0)?Math.ceil((h-ys)/yst):0;
+    if(pw>0&&ph>0) s+=ph*(1+pw*4);
+  }
+  return s;
+}
+function buildFiltered(rgba,w,h,il){
+  const out=new Uint8Array(filteredSize(w,h,il)); let o=0;
+  const put=(sx,sy)=>{ const idx=(sy*w+sx)*4; out[o++]=rgba[idx]; out[o++]=rgba[idx+1]; out[o++]=rgba[idx+2]; out[o++]=rgba[idx+3]; };
+  if(!il){
+    for(let y=0;y<h;y++){ out[o++]=0; for(let x=0;x<w;x++) put(x,y); }
+    return out;
+  }
+  for(const [xs,ys,xst,yst] of ADAM7){
+    const pw=(w-xs>0)?Math.ceil((w-xs)/xst):0, ph=(h-ys>0)?Math.ceil((h-ys)/yst):0;
+    if(pw<=0||ph<=0) continue;
+    for(let py=0;py<ph;py++){ out[o++]=0; const sy=ys+py*yst; for(let px=0;px<pw;px++) put(xs+px*xst,sy); }
+  }
+  return out;
+}
+function chunk(type,data){
+  const tb=new Uint8Array(4); for(let i=0;i<4;i++) tb[i]=type.charCodeAt(i);
+  const out=new Uint8Array(12+data.length); const dv=new DataView(out.buffer);
+  dv.setUint32(0,data.length); out.set(tb,4); out.set(data,8);
+  const ci=new Uint8Array(4+data.length); ci.set(tb,0); ci.set(data,4);
+  dv.setUint32(8+data.length, crc32(ci)); return out;
+}
+async function zlib(bytes){
+  if(typeof CompressionStream!=="undefined"){
+    const cs=new CompressionStream("deflate"); const w=cs.writable.getWriter();
+    w.write(bytes); w.close();
+    const parts=[]; const rd=cs.readable.getReader();
+    for(;;){ const {done,value}=await rd.read(); if(done) break; parts.push(value); }
+    let n=0; parts.forEach(p=>n+=p.length); const out=new Uint8Array(n); let off=0;
+    parts.forEach(p=>{ out.set(p,off); off+=p.length; }); return out;
+  }
+  return zlibStored(bytes); // fallback: valid but uncompressed
+}
+function adler32(d){ let a=1,b=0; const M=65521; for(let i=0;i<d.length;i++){ a=(a+d[i])%M; b=(b+a)%M; } return ((b<<16)|a)>>>0; }
+function zlibStored(d){
+  const blocks=Math.ceil(d.length/65535)||1; const out=new Uint8Array(2+d.length+blocks*5+4);
+  let o=0; out[o++]=0x78; out[o++]=0x01; let i=0;
+  while(i<d.length || (d.length===0 && i===0)){
+    const len=Math.min(65535,d.length-i); const fin=(i+len>=d.length)?1:0;
+    out[o++]=fin; out[o++]=len&0xff; out[o++]=(len>>8)&0xff; out[o++]=(~len)&0xff; out[o++]=((~len)>>8)&0xff;
+    out.set(d.subarray(i,i+len),o); o+=len; i+=len; if(len===0) break;
+  }
+  const ad=adler32(d); out[o++]=(ad>>>24)&0xff; out[o++]=(ad>>>16)&0xff; out[o++]=(ad>>>8)&0xff; out[o++]=ad&0xff;
+  return out.subarray(0,o);
+}
+async function encodePNG(rgba,w,h,il){
+  const ihdr=new Uint8Array(13); const dv=new DataView(ihdr.buffer);
+  dv.setUint32(0,w); dv.setUint32(4,h); ihdr[8]=8; ihdr[9]=6; ihdr[10]=0; ihdr[11]=0; ihdr[12]=il?1:0;
+  const comp=await zlib(buildFiltered(rgba,w,h,il));
+  const sig=new Uint8Array([137,80,78,71,13,10,26,10]);
+  const c1=chunk("IHDR",ihdr), c2=chunk("IDAT",comp), c3=chunk("IEND",new Uint8Array(0));
+  const total=sig.length+c1.length+c2.length+c3.length; const out=new Uint8Array(total);
+  let off=0; [sig,c1,c2,c3].forEach(p=>{ out.set(p,off); off+=p.length; }); return out;
+}
+
+/* ---------------- Load + draw ---------------- */
+async function loadImageData(file){
+  let bmp;
+  try{ bmp=await createImageBitmap(file,{imageOrientation:"from-image"}); }
+  catch{
+    const src=URL.createObjectURL(file);
+    try{ bmp=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=src; }); }
+    finally{ URL.revokeObjectURL(src); }
+  }
+  const w=bmp.width, h=bmp.height;
+  const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+  const cx=cv.getContext("2d",{willReadFrequently:true});
+  cx.drawImage(bmp,0,0);
+  if(bmp.close) bmp.close();
+  return { data:cx.getImageData(0,0,w,h), w, h };
+}
+
+/* Flat, portable file names: no path or reserved characters, max. 200 UTF-8 bytes, no Windows device names. */
+function safePrefix(raw){
+  let out="", bytes=0;
+  for(const ch of raw.replace(/[\\/:*?"<>|\x00-\x1f]/g,"_")){
+    const n=new TextEncoder().encode(ch).length; if(bytes+n>200) break; out+=ch; bytes+=n;
+  }
+  if(/^(con|prn|aux|nul|com[\d¹²³]|lpt[\d¹²³])(\.|$)/i.test(out)) out="_"+out;
+  return out||"cutout_";
+}
+
+/* ---------------- Run ---------------- */
+els.run.onclick = async () => {
+  if(state.busy || !state.files.length) return;
+  state.busy=true; const files=state.files.slice();
+  els.run.disabled=true; els.zip.disabled=true;
+  els.tiles.innerHTML=""; state.results.forEach(r=>r.url&&URL.revokeObjectURL(r.url)); state.results=[];
+  els.prog.classList.add("on"); els.bar.style.width="0%";
+  const tol=+els.tol.value, feat=+els.feat.value, spill=els.spill.checked, il=els.ilace.checked;
+  const prefix=safePrefix(els.prefix.value); const pad=String(files.length).length;
+  let done=0, fails=0;
+
+  for(let idx=0; idx<files.length; idx++){
+    const file=files[idx];
+    const name=`${prefix}${String(idx+1).padStart(Math.max(2,pad),"0")}.png`;
+    const tile=document.createElement("div"); tile.className="tile";
+    tile.innerHTML=`<div class="checker"></div><div class="meta"><span class="nm"></span></div>`;
+    tile.querySelector(".nm").textContent=name;
+    els.tiles.appendChild(tile);
+    try{
+      const {data,w,h}=await loadImageData(file);
+      keyOut(data,tol,feat,spill);
+      const bytes=await encodePNG(new Uint8Array(data.data.buffer),w,h,il);
+      const blob=new Blob([bytes],{type:"image/png"}); const url=URL.createObjectURL(blob);
+      state.results.push({name,bytes,url});
+      const img=document.createElement("img"); img.src=url; img.alt=name;
+      tile.querySelector(".checker").replaceChildren(img);
+      const dim=document.createElement("span"); dim.className="dim"; dim.textContent=`${w}×${h}`;
+      const dl=document.createElement("a"); dl.className="dl"; dl.href=url; dl.download=name; dl.textContent="↓";
+      tile.querySelector(".meta").append(dim,dl);
+    }catch(err){
+      tile.classList.add("fail"); tile.querySelector(".checker").innerHTML="";
+      tile.querySelector(".nm").textContent=file.name; fails++;
+    }
+    done++;
+    els.bar.style.width=`${Math.round(done/files.length*100)}%`;
+    setStatus(`${done}/${files.length} processed${fails?` · ${fails} failed`:""}`, fails>0);
+    await new Promise(r=>setTimeout(r,0)); // yield to keep UI responsive
+  }
+  state.busy=false; els.run.disabled=false; els.zip.disabled=state.results.length===0;
+  setStatus(`Done — ${state.results.length} cut out${fails?`, ${fails} failed`:""}.${il?" Interlaced.":""}`, fails>0);
+};
+
+/* ---------------- ZIP (STORE, no dependency) ---------------- */
+function buildZip(entries){
+  const enc=new TextEncoder(); const locals=[]; const central=[]; let offset=0;
+  const UTF8=0x0800, DOSDATE=0x21; // general-purpose bit 11 = UTF-8 names; date 1980-01-01
+  const u16=n=>[n&0xff,(n>>8)&0xff]; const u32=n=>[n&0xff,(n>>8)&0xff,(n>>16)&0xff,(n>>>24)&0xff];
+  for(const e of entries){
+    const nameB=enc.encode(e.name); const crc=crc32(e.bytes); const sz=e.bytes.length;
+    if(offset+30+nameB.length+sz > 0xFFFFFFFF) throw new Error("ZIP would exceed 4 GB");
+    const lh=[...u32(0x04034b50),...u16(20),...u16(UTF8),...u16(0),...u16(0),...u16(DOSDATE),
+      ...u32(crc),...u32(sz),...u32(sz),...u16(nameB.length),...u16(0)];
+    const local=new Uint8Array(lh.length+nameB.length+sz);
+    local.set(lh,0); local.set(nameB,lh.length); local.set(e.bytes,lh.length+nameB.length);
+    locals.push(local);
+    const ch=[...u32(0x02014b50),...u16(20),...u16(20),...u16(UTF8),...u16(0),...u16(0),...u16(DOSDATE),
+      ...u32(crc),...u32(sz),...u32(sz),...u16(nameB.length),...u16(0),...u16(0),...u16(0),...u16(0),
+      ...u32(0),...u32(offset)];
+    const cd=new Uint8Array(ch.length+nameB.length); cd.set(ch,0); cd.set(nameB,ch.length);
+    central.push(cd); offset+=local.length;
+  }
+  const cdSize=central.reduce((s,c)=>s+c.length,0);
+  if(entries.length>0xFFFF || offset+cdSize+22 > 0xFFFFFFFF) throw new Error("ZIP would exceed classic ZIP limits");
+  const eocd=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),
+    ...u16(entries.length),...u16(entries.length),...u32(cdSize),...u32(offset),...u16(0)]);
+  const total=offset+cdSize+eocd.length; const out=new Uint8Array(total); let o=0;
+  locals.forEach(p=>{ out.set(p,o); o+=p.length; });
+  central.forEach(p=>{ out.set(p,o); o+=p.length; });
+  out.set(eocd,o);
+  return out;
+}
+els.zip.onclick = () => {
+  if(!state.results.length) return;
+  let zip;
+  try{ zip=buildZip(state.results.map(r=>({name:r.name,bytes:r.bytes}))); }
+  catch(err){ setStatus(`ZIP export failed (${err.message}) — download the images individually.`, true); return; }
+  const url=URL.createObjectURL(new Blob([zip],{type:"application/zip"}));
+  const a=document.createElement("a"); a.href=url; a.download="cutouts.zip"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
+
+function setStatus(msg,isErr){ els.status.textContent=msg; els.status.classList.toggle("err",!!isErr); }
+if(typeof CompressionStream==="undefined") setStatus("Note: this browser lacks CompressionStream — exports are valid but uncompressed (large files).", true);
+</script>
+</body>
+</html>
