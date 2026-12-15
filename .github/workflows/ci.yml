@@ -1,0 +1,14 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node -e 'const html = require("node:fs").readFileSync("index.html", "utf8"); new (require("node:vm").Script)(html.match(/<script>([\s\S]*?)<\/script>/)[1]);'

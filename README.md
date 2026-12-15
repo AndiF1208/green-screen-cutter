@@ -1,5 +1,7 @@
 # Green Screen Cutter
 
+[![CI](https://github.com/AndiF1208/green-screen-cutter/actions/workflows/ci.yml/badge.svg)](https://github.com/AndiF1208/green-screen-cutter/actions/workflows/ci.yml)
+
 **Green Screen Cutter is a free, single-file web app that removes pure green (`#00FF00`) backgrounds from up to 100 images at once, right in your browser, and exports transparent PNGs or one ZIP file. Nothing is uploaded: your images never leave your device.**
 
 **▶ Live demo: https://andif1208.github.io/green-screen-cutter/**
@@ -17,12 +19,12 @@ It is a batch chroma key tool for sprites, game assets, product shots, stickers 
 - **Private and offline:** one HTML file with no dependencies, no network requests, no tracking.
 - Respects EXIF orientation and `prefers-reduced-motion`.
 
-## How to use
+## Usage
 
-1. Open the [live demo](https://andif1208.github.io/green-screen-cutter/) or the downloaded `index.html`.
+1. Open the [live demo](https://andif1208.github.io/green-screen-cutter/) or open `index.html` locally in your browser.
 2. Drop images on the drop zone or click / tap it to choose files.
 3. Set **Tolerance**, **Edge softness** and **Remove green spill**.
-4. Click **Process**, then download single PNGs (↓) or **Download all as ZIP**.
+4. Click **Process**, then download individual transparent PNGs (↓) or **Download all as ZIP**.
 5. To start a new batch, reload the page (files you add are appended to the current list).
 
 ## How it works
