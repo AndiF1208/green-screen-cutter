@@ -381,10 +381,9 @@ els.run.onclick = async () => {
   els.prog.classList.add("on"); els.bar.style.width="0%";
   const tol=+els.tol.value, feat=+els.feat.value, spill=els.spill.checked, il=els.ilace.checked;
   const prefix=safePrefix(els.prefix.value); const pad=String(files.length).length;
-  let done=0, fails=0;
+  let fails=0;
 
-  for(let idx=0; idx<files.length; idx++){
-    const file=files[idx];
+  for(const [idx,file] of files.entries()){
     const name=`${prefix}${String(idx+1).padStart(Math.max(2,pad),"0")}.png`;
     const tile=document.createElement("div"); tile.className="tile";
     tile.innerHTML=`<div class="checker"></div><div class="meta"><span class="nm"></span></div>`;
@@ -405,9 +404,8 @@ els.run.onclick = async () => {
       tile.classList.add("fail"); tile.querySelector(".checker").innerHTML="";
       tile.querySelector(".nm").textContent=file.name; fails++;
     }
-    done++;
-    els.bar.style.width=`${Math.round(done/files.length*100)}%`;
-    setStatus(`${done}/${files.length} processed${fails?` · ${fails} failed`:""}`, fails>0);
+    els.bar.style.width=`${Math.round((idx+1)/files.length*100)}%`;
+    setStatus(`${idx+1}/${files.length} processed${fails?` · ${fails} failed`:""}`, fails>0);
     await new Promise(r=>setTimeout(r,0)); // yield to keep UI responsive
   }
   state.busy=false; els.run.disabled=false; els.zip.disabled=state.results.length===0;

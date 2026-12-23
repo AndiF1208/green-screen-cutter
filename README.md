@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/AndiF1208/green-screen-cutter/actions/workflows/ci.yml/badge.svg)](https://github.com/AndiF1208/green-screen-cutter/actions/workflows/ci.yml)
 
-**Green Screen Cutter is a free, single-file batch green screen remover for people with many still images on a flat green background, such as sprites, game assets, product shots, stickers and renders.** Instead of cutting out each image by hand, you remove the pure green (`#00FF00`) background from up to 100 images in one run, right in your browser, and save transparent PNGs or one ZIP file. Your images are not uploaded.
+**Green Screen Cutter is a free, single-file batch green screen remover for people with many still images on a flat green background, such as sprites, game assets, product shots, stickers and renders.** Instead of cutting out each image by hand, you remove the pure green (`#00FF00`) background from up to 100 images in one run, right in your browser, and save the results as PNGs or one ZIP file. Your images are not uploaded.
 
 ```bash
-curl -LO https://raw.githubusercontent.com/AndiF1208/green-screen-cutter/main/index.html
+curl -fLo green-screen-cutter.html https://raw.githubusercontent.com/AndiF1208/green-screen-cutter/main/index.html
 ```
 
-Then open `index.html` in your browser, or use the **live demo: https://andif1208.github.io/green-screen-cutter/**
+Then open `green-screen-cutter.html` in your browser, or use the **live demo: https://andif1208.github.io/green-screen-cutter/**
 
 ## Features
 
@@ -16,17 +16,17 @@ Then open `index.html` in your browser, or use the **live demo: https://andif120
 - **Adjustable tolerance:** the cut radius around `#00FF00`, from the exact color only (0) up to 160 for anti-aliased green. Edge softness can still fade colors just outside that radius.
 - **Soft edges:** an edge-softness slider (0–80) fades alpha smoothly instead of leaving hard, jagged edges.
 - **Green spill removal:** reduces green tint on soft edges and on kept pixels whose green exceeds both red and blue by more than 6, so it can also affect green-tinted areas of the subject.
-- **Transparent PNG export:** 8-bit RGBA, optional Adam7 interlacing.
+- **PNG export:** 8-bit RGBA, optional Adam7 interlacing.
 - **Download all as ZIP:** one click, with numbered file names and a custom prefix.
 - **Private and offline:** one HTML file with no dependencies, no network requests, no tracking.
 - Respects EXIF orientation and `prefers-reduced-motion`.
 
 ## Usage
 
-1. Open the [live demo](https://andif1208.github.io/green-screen-cutter/) or open `index.html` locally in your browser.
+1. Open the [live demo](https://andif1208.github.io/green-screen-cutter/) or open `green-screen-cutter.html` locally in your browser.
 2. Drop images on the drop zone or click / tap it to choose files.
 3. Set **Tolerance**, **Edge softness** and **Remove green spill**.
-4. Click **Process**, then download individual transparent PNGs (↓) or **Download all as ZIP**.
+4. Click **Process**, then download individual PNGs (↓) or **Download all as ZIP**.
 5. To start a new batch, reload the page (files you add are appended to the current list).
 
 ## How it works
@@ -55,7 +55,7 @@ Drop up to 100 images on the page, click **Process**, then **Download all as ZIP
 
 ### How do I turn a green screen image into a transparent PNG?
 
-Load the image, click **Process** and download the result, which is always a transparent PNG. The input can be any image format your browser can decode, typically PNG, JPG/JPEG and WebP.
+Load the image, click **Process**, and download the PNG. Pixels within **Tolerance** of `#00FF00` become fully transparent, and **Edge softness** fades pixels just beyond that range. Darker or uneven green can stay opaque. Raise **Tolerance** to remove more of it. The input can be any image format your browser can decode, typically PNG, JPG/JPEG, and WebP.
 
 ### Can I use it without uploading my images?
 
@@ -71,7 +71,7 @@ Yes, if they are on a flat `#00FF00` background. Each file keeps its original pi
 
 ### Does it work offline, and is it open source?
 
-Yes. Save `index.html` and open it from disk; it needs no internet connection. It is open source under the MIT license and free for personal and commercial use.
+Yes. Open the downloaded `green-screen-cutter.html` from disk. It needs no internet connection. Green Screen Cutter is open source under the MIT license and free for personal and commercial use.
 
 ### Can it remove blue screens, white backgrounds or video backgrounds?
 
