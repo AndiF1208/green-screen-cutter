@@ -2,11 +2,13 @@
 
 [![CI](https://github.com/AndiF1208/green-screen-cutter/actions/workflows/ci.yml/badge.svg)](https://github.com/AndiF1208/green-screen-cutter/actions/workflows/ci.yml)
 
-**Green Screen Cutter is a free, single-file web app that removes pure green (`#00FF00`) backgrounds from up to 100 images at once, right in your browser, and exports transparent PNGs or one ZIP file. Nothing is uploaded: your images never leave your device.**
+**Green Screen Cutter is a free, single-file batch green screen remover for people with many still images on a flat green background, such as sprites, game assets, product shots, stickers and renders.** Instead of cutting out each image by hand, you remove the pure green (`#00FF00`) background from up to 100 images in one run, right in your browser, and save transparent PNGs or one ZIP file. Your images are not uploaded.
 
-**▶ Live demo: https://andif1208.github.io/green-screen-cutter/**
+```bash
+curl -LO https://raw.githubusercontent.com/AndiF1208/green-screen-cutter/main/index.html
+```
 
-It is a batch chroma key tool for sprites, game assets, product shots, stickers and AI or 3D renders that were made on a flat green background.
+Then open `index.html` in your browser, or use the **live demo: https://andif1208.github.io/green-screen-cutter/**
 
 ## Features
 
@@ -39,7 +41,7 @@ The result is encoded by a small built-in PNG encoder (filter type None, deflate
 
 ## Run locally
 
-Download `index.html` and open it in any modern browser. There is no build step, no install and no server. It also works without an internet connection.
+The downloaded file runs in any modern browser, with no build step and no server. It also works without an internet connection.
 
 ## Privacy
 
@@ -47,26 +49,37 @@ All processing happens locally in your browser using the Canvas API. The page ma
 
 ## FAQ
 
-**Is Green Screen Cutter free?**
-Yes. It is open source under the MIT license and free for personal and commercial use.
+### How do I remove the green screen from many images at once?
 
-**Are my images uploaded anywhere?**
-No. Images are read and processed only in your browser tab and never leave your device.
+Drop up to 100 images on the page, click **Process**, then **Download all as ZIP**. All images in a run use the same settings. Reload the page to start a new batch.
 
-**Which image formats are supported?**
-Input: any image format your browser can decode, typically PNG, JPG/JPEG and WebP. Output: transparent PNG, as single files or one ZIP.
+### How do I turn a green screen image into a transparent PNG?
 
-**Can it remove a blue screen or other background colors?**
-Not out of the box. The key color is fixed to pure green `#00FF00`. Because it is a single file, you can change the target color in the `keyOut` function.
+Load the image, click **Process** and download the result, which is always a transparent PNG. The input can be any image format your browser can decode, typically PNG, JPG/JPEG and WebP.
 
-**Why are green parts of my subject also removed?**
+### Can I use it without uploading my images?
+
+Yes. Images are read and processed only in your browser tab and never leave your device.
+
+### How do I get rid of green edges or halos?
+
+For anti-aliased edges or slightly uneven green, raise the tolerance, add edge softness and keep "Remove green spill" on. For perfectly flat `#00FF00` backgrounds, a tolerance of 0–10 is enough. Spill removal can also change the color of green parts of the subject.
+
+### Can I process sprites in bulk?
+
+Yes, if they are on a flat `#00FF00` background. Each file keeps its original pixel size; the tool does not crop sprites or pack them into a sprite sheet.
+
+### Does it work offline, and is it open source?
+
+Yes. Save `index.html` and open it from disk; it needs no internet connection. It is open source under the MIT license and free for personal and commercial use.
+
+### Can it remove blue screens, white backgrounds or video backgrounds?
+
+No. It handles still images only, and the key color is fixed to pure green `#00FF00`. For another flat color, change the target color in the `keyOut` function and turn off "Remove green spill", which only handles green.
+
+### Why are green parts of my subject also removed?
+
 A color key cannot tell green in the subject from green in the background. Pixels close to `#00FF00` are removed wherever they are. Lower the tolerance or avoid pure green in the subject.
-
-**Which settings should I use?**
-For perfectly flat `#00FF00` backgrounds, a tolerance of 0–10 is enough. For anti-aliased edges or slightly uneven green, raise the tolerance, add edge softness and keep "Remove green spill" on.
-
-**Does it work offline?**
-Yes. Save `index.html` and open it from disk; it needs no internet connection.
 
 ## License
 
