@@ -5,10 +5,10 @@
 **Green Screen Cutter is a free, single-file batch green screen remover for people with many still images on a flat green background, such as sprites, game assets, product shots, stickers and renders.** Instead of cutting out each image by hand, you remove the pure green (`#00FF00`) background from up to 100 images in one run, right in your browser, and save the results as PNGs or one ZIP file. Your images are not uploaded.
 
 ```bash
-curl -fLo green-screen-cutter.html https://raw.githubusercontent.com/AndiF1208/green-screen-cutter/main/index.html
+git clone https://github.com/AndiF1208/green-screen-cutter.git
 ```
 
-Then open `green-screen-cutter.html` in your browser, or use the **live demo: https://andif1208.github.io/green-screen-cutter/**
+Then open `index.html` in the `green-screen-cutter` folder in your browser, or use the **live demo: https://andif1208.github.io/green-screen-cutter/**
 
 ## Features
 
@@ -23,7 +23,7 @@ Then open `green-screen-cutter.html` in your browser, or use the **live demo: ht
 
 ## Usage
 
-1. Open the [live demo](https://andif1208.github.io/green-screen-cutter/) or open `green-screen-cutter.html` locally in your browser.
+1. Open the [live demo](https://andif1208.github.io/green-screen-cutter/) or open `index.html` locally in your browser.
 2. Drop images on the drop zone or click / tap it to choose files.
 3. Set **Tolerance**, **Edge softness** and **Remove green spill**.
 4. Click **Process**, then download individual PNGs (↓) or **Download all as ZIP**.
@@ -71,7 +71,7 @@ Yes, if they are on a flat `#00FF00` background. Each file keeps its original pi
 
 ### Does it work offline, and is it open source?
 
-Yes. Open the downloaded `green-screen-cutter.html` from disk. It needs no internet connection. Green Screen Cutter is open source under the MIT license and free for personal and commercial use.
+Yes. Open `index.html` from disk. It needs no internet connection. Green Screen Cutter is open source under the MIT license and free for personal and commercial use.
 
 ### Can it remove blue screens, white backgrounds or video backgrounds?
 
