@@ -357,7 +357,9 @@ async function loadImageData(file){
   const cx=cv.getContext("2d",{willReadFrequently:true});
   cx.drawImage(bmp,0,0);
   if(bmp.close) bmp.close();
-  return { data:cx.getImageData(0,0,w,h), w, h };
+  const data=cx.getImageData(0,0,w,h);
+  cx.fillRect(0,0,1,1); if(!cx.getImageData(0,0,1,1).data[3]) throw new Error("canvas limit");
+  return { data, w, h };
 }
 
 /* Flat, portable file names: no path or reserved characters, max. 200 UTF-8 bytes, no Windows device names. */
